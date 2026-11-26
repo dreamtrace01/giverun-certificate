@@ -155,21 +155,13 @@ save.addEventListener('click',async()=>{
   if(!blob) return;
   const fn=`GIVE&RUN_완주인증서_${name.value.trim()}.png`;
   const file=new File([blob],fn,{type:'image/png'});
-  try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'GIVE&RUN 완주인증서'});
-      msg.textContent='공유 창에서 「이미지 저장」을 누르면 사진 앱에 저장됩니다.';
-      return;
-    }
-  }catch(e){
-    if(e&&e.name==='AbortError'){msg.textContent='저장을 취소했습니다. 다시 누르면 저장할 수 있습니다.';return;}
-  }
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(inapp){guide.classList.add('on');msg.textContent='이 앱 화면에서는 버튼 저장이 안 됩니다. 위 안내처럼 그림을 길게 누르거나 다른 브라우저로 열어 주세요.';return;}
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=fn;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  msg.textContent='다운로드를 시작했습니다. 갤러리나 다운로드 폴더에서 확인하세요.';
+  msg.textContent=ios?'내려받았습니다. 「파일」 앱 › 다운로드에서 확인하세요. 사진 앱에 넣으려면 위 그림을 길게 눌러 「사진 앱에 저장」을 누르세요.':'내려받았습니다. 갤러리나 「내 파일 › 다운로드」에서 확인하세요.';
   guide.classList.add('on');
 });
 
